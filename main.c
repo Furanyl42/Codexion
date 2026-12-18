@@ -17,6 +17,12 @@
 #include <string.h>
 #include <stdlib.h>
 
+int isvalid_config(t_config *cfg)
+{
+	if (cfg->number_of_coders < 1 || cfg->number_of_compiles_required < 1 || cfg->time_to_burnout <= 0 || cfg->time_to_compile < 0 || cfg->time_to_debug < 0 || cfg->time_to_refactor < 0)
+		return (0);
+	return (1);
+}
 int parse_args(int ac, char **av, t_config *cfg)
 {
 	int arg_idx;
@@ -107,14 +113,13 @@ void print_config(const t_config *cfg)
 int main(int ac, char **av)
 {
 	t_config cfg;
-	switch (parse_args(ac, av, &cfg))
+	if (parse_args(ac, av, &cfg) == 1)
+		return (1);
+	if (!isvalid_config(&cfg))
 	{
-		case 0:
-			printf("Parsing all good !!\n");
-			print_config(&cfg);
-			return (0);
-		case 1:
-			printf("Not good\n");
-			return (1);
+		fprintf(stderr, "Error: config is invalid.\n");
+		return (1);
 	}
+	print_config(&cfg);
+	return (0);
 }

@@ -6,7 +6,7 @@
 /*   By: nide-wil <nide-wil@student.42belgium.be>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 15:57:03 by nide-wil          #+#    #+#             */
-/*   Updated: 2026/12/18 13:13:39 by nide-wil         ###   ########.fr       */
+/*   Updated: 2026/12/18 17:52:28 by nide-wil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,6 +44,12 @@ int	isvalid_config(t_config *cfg)
 	return (has_valid_times(cfg));
 }
 
+void cleanup(t_coder *coders, pthread_t *threads)
+{
+	free(coders);
+	free(threads);
+}
+
 int	main(int ac, char **av)
 {
 	t_sim		sim;
@@ -51,6 +57,7 @@ int	main(int ac, char **av)
 	pthread_t	*threads;
 	int			created;
 	int			join_failed;
+	int			i;
 
 	memset(&sim, 0, sizeof(sim));
 	if (parse_args(ac, av, &sim.cfg))
@@ -60,7 +67,6 @@ int	main(int ac, char **av)
 		fprintf(stderr, "Error: config is invalid.\n");
 		return (1);
 	}
-	sim.cfg.start_ms = now_ms();
 	pthread_mutex_init(&sim.log_mutex, NULL);
 	created = 0;
 
@@ -69,9 +75,13 @@ int	main(int ac, char **av)
 		return (1);
 	threads = malloc(sizeof(pthread_t) * sim.cfg.number_of_coders);
 	if (!threads)
+	{
+		free(coders);
+		pthread_mutex_destroy(&sim.log_mutex);
 		return (1);
+	}
 
-	int i = 0;
+	i = 0;
 	while (i < sim.cfg.number_of_coders)
 	{
 		coders[i].compiles_done = 0;
@@ -79,6 +89,7 @@ int	main(int ac, char **av)
 		coders[i].id = i + 1;
 		i++;
 	}
+	sim.cfg.start_ms = now_ms();
 	i = 0;
 	while (i < sim.cfg.number_of_coders)
 	{
@@ -88,6 +99,7 @@ int	main(int ac, char **av)
 		created++;
 	}
 	i = 0;
+	join_failed = 0;
 	while (i < created)
 	{
 		if (pthread_join(threads[i], NULL) != 0)
@@ -98,7 +110,13 @@ int	main(int ac, char **av)
 		i++;
 	}
 	if (join_failed)
+	{
+		// cleanup(coders, threads);
 		return (1);
+	}
 	pthread_mutex_destroy(&sim.log_mutex);
+	cleanup(coders, threads);
+	if (created < sim.cfg.number_of_coders)
+		return (1);
 	return (0);
 }

@@ -14,6 +14,7 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 static int	has_valid_times(t_config *cfg)
 {
@@ -46,8 +47,10 @@ int	isvalid_config(t_config *cfg)
 int	main(int ac, char **av)
 {
 	t_sim		sim;
-	t_coder		coder;
-	pthread_t	thread;
+	t_coder		*coders;
+	pthread_t	*threads;
+	int			created;
+	int			join_failed;
 
 	memset(&sim, 0, sizeof(sim));
 	if (parse_args(ac, av, &sim.cfg))
@@ -59,12 +62,42 @@ int	main(int ac, char **av)
 	}
 	sim.cfg.start_ms = now_ms();
 	pthread_mutex_init(&sim.log_mutex, NULL);
-	coder.id = 1;
-	coder.sim = &sim;
-	coder.compiles_done = 0;
-	if (pthread_create(&thread, NULL, coder_routine, &coder) != 0)
+	created = 0;
+
+	coders = malloc(sizeof(t_coder) * sim.cfg.number_of_coders);
+	if (!coders)
 		return (1);
-	if (pthread_join(thread, NULL) != 0)
+	threads = malloc(sizeof(pthread_t) * sim.cfg.number_of_coders);
+	if (!threads)
+		return (1);
+
+	int i = 0;
+	while (i < sim.cfg.number_of_coders)
+	{
+		coders[i].compiles_done = 0;
+		coders[i].sim = &sim;
+		coders[i].id = i + 1;
+		i++;
+	}
+	i = 0;
+	while (i < sim.cfg.number_of_coders)
+	{
+		if (pthread_create(&threads[i], NULL, coder_routine, &coders[i]) != 0)
+			break;
+		i++;
+		created++;
+	}
+	i = 0;
+	while (i < created)
+	{
+		if (pthread_join(threads[i], NULL) != 0)
+		{	
+			join_failed = 1;
+			fprintf(stderr, "Error: failed to join thread %d", i + 1);
+		}
+		i++;
+	}
+	if (join_failed)
 		return (1);
 	pthread_mutex_destroy(&sim.log_mutex);
 	return (0);

@@ -15,6 +15,6 @@
 void log_state(t_sim *sim, int coder_id, const char *state)
 {
 	pthread_mutex_lock(&sim->log_mutex);
-	printf("%ld %d %s\n", now_ms() - sim->cfg.start_ms, coder_id, state); // im not sure i understand why we do now_ms() - start_ms
+	printf("%ld %d %s\n", now_ms() - sim->cfg.start_ms, coder_id, state);
 	pthread_mutex_unlock(&sim->log_mutex);
 }

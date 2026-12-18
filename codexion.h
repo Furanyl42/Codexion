@@ -53,5 +53,6 @@ int	isvalid_config(t_config *cfg);
 long now_ms(void);
 void sleep_ms(long ms);
 void *coder_routine(void *arg);
+void log_state(t_sim *sim, int coder_id, const char *state);
 
 #endif

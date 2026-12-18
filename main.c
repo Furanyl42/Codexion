@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "codexion.h"
+#include <pthread.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -57,13 +58,14 @@ int	main(int ac, char **av)
 		return (1);
 	}
 	sim.cfg.start_ms = now_ms();
+	pthread_mutex_init(&sim.log_mutex, NULL);
 	coder.id = 1;
 	coder.sim = &sim;
 	coder.compiles_done = 0;
 	if (pthread_create(&thread, NULL, coder_routine, &coder) != 0)
 		return (1);
-	pthread_join(thread, NULL);
-
-
+	if (pthread_join(thread, NULL) != 0)
+		return (1);
+	pthread_mutex_destroy(&sim.log_mutex);
 	return (0);
 }

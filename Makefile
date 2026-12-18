@@ -16,6 +16,7 @@ SRCS = main.c \
 	   parse.c \
 	   utils.c \
 	   coder.c \
+	   log.c \
 
 OBJS = ${SRCS:.c=.o}
 

@@ -44,12 +44,12 @@ int	isvalid_config(t_config *cfg)
 
 int	main(int ac, char **av)
 {
-	t_config	cfg;
+	t_sim		sim;
 
-	memset(&cfg, 0, sizeof(cfg));
-	if (parse_args(ac, av, &cfg))
+	memset(&sim, 0, sizeof(sim));
+	if (parse_args(ac, av, &sim.cfg))
 		return (1);
-	if (!isvalid_config(&cfg))
+	if (!isvalid_config(&sim.cfg))
 	{
 		fprintf(stderr, "Error: config is invalid.\n");
 		return (1);

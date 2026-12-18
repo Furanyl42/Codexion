@@ -45,6 +45,8 @@ int	isvalid_config(t_config *cfg)
 int	main(int ac, char **av)
 {
 	t_sim		sim;
+	t_coder		coder;
+	pthread_t	thread;
 
 	memset(&sim, 0, sizeof(sim));
 	if (parse_args(ac, av, &sim.cfg))
@@ -54,5 +56,14 @@ int	main(int ac, char **av)
 		fprintf(stderr, "Error: config is invalid.\n");
 		return (1);
 	}
+	sim.cfg.start_ms = now_ms();
+	coder.id = 1;
+	coder.sim = &sim;
+	coder.compiles_done = 0;
+	if (pthread_create(&thread, NULL, coder_routine, &coder) != 0)
+		return (1);
+	pthread_join(thread, NULL);
+
+
 	return (0);
 }

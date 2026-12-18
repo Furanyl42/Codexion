@@ -10,15 +10,16 @@
 #                                                                              #
 # **************************************************************************** #
 
-NAME = Codexion
+NAME = codexion
 
 SRCS = main.c \
 	   parse.c \
 	   utils.c \
+	   coder.c \
 
 OBJS = ${SRCS:.c=.o}
 
-CFLAGS = -Wall -Wextra -Werror
+CFLAGS = -Wall -Wextra -Werror -pthread
 
 all: $(NAME)
 

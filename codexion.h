@@ -14,6 +14,7 @@
 # define CODEXION_H
 
 # include <pthread.h>
+# include <stdio.h>
 
 typedef enum e_scheduler
 {
@@ -49,5 +50,8 @@ typedef struct s_coder
 
 int	parse_args(int ac, char **av, t_config *cfg);
 int	isvalid_config(t_config *cfg);
+long now_ms(void);
+void sleep_ms(long ms);
+void *coder_routine(void *arg);
 
 #endif
